@@ -1,0 +1,71 @@
+# ==== Python ====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ==== Virtual environments ====
+.venv/
+venv/
+env/
+ENV/
+
+# ==== Jupyter ====
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ==== OS ====
+.DS_Store
+Thumbs.db
+
+# ==== Editors / IDE ====
+.vscode/
+.idea/
+*.swp
+
+# ==== Project data & outputs (large / regenerable — never commit) ====
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/splits/*
+!data/splits/.gitkeep
+
+outputs/checkpoints/*
+!outputs/checkpoints/.gitkeep
+outputs/metrics/*
+!outputs/metrics/.gitkeep
+outputs/visualizations/*
+!outputs/visualizations/.gitkeep
+outputs/reports/*
+!outputs/reports/.gitkeep
+
+experiments/*
+!experiments/.gitkeep
+
+logs/*
+!logs/.gitkeep
+
+# ==== Model weights / large binary artifacts ====
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.safetensors
+
+# ==== Secrets / environment ====
+.env
+*.env.local
+
+# ==== Misc ====
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Segmentation annotation pilot (contains dataset images)
+data/segmentation/

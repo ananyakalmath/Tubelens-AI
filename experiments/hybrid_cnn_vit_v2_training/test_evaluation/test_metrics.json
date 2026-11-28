@@ -1,0 +1,64 @@
+{
+  "model": "hybrid_cnn_vit_v2",
+  "checkpoint": "outputs/checkpoints/classifier_v2/hybrid_v2/hybrid_v2_best.pt",
+  "checkpoint_epoch_0indexed": 45,
+  "checkpoint_epoch_human": 46,
+  "split": "test",
+  "n_images": 944,
+  "n_positive": 76,
+  "n_negative": 868,
+  "metrics_at_default_threshold_0.5": {
+    "threshold": 0.5,
+    "accuracy": 0.986228813559322,
+    "precision": 0.8888888888888888,
+    "recall_sensitivity": 0.9473684210526315,
+    "specificity": 0.9896313364055299,
+    "f1": 0.9171974522292994,
+    "roc_auc": 0.9953765462042202,
+    "pr_auc_average_precision": 0.9733754902388754,
+    "confusion_matrix": {
+      "tn": 859,
+      "fp": 9,
+      "fn": 4,
+      "tp": 72
+    },
+    "balanced_accuracy": 0.9684998787290807
+  },
+  "metrics_at_frozen_val_selected_threshold": {
+    "threshold": 0.7546482682228088,
+    "accuracy": 0.989406779661017,
+    "precision": 0.9342105263157895,
+    "recall_sensitivity": 0.9342105263157895,
+    "specificity": 0.9942396313364056,
+    "f1": 0.9342105263157895,
+    "roc_auc": 0.9953765462042202,
+    "pr_auc_average_precision": 0.9733754902388754,
+    "confusion_matrix": {
+      "tn": 863,
+      "fp": 5,
+      "fn": 5,
+      "tp": 71
+    },
+    "balanced_accuracy": 0.9642250788260975,
+    "threshold_source": "validation-only, recall-target=0.90"
+  },
+  "roc_auc_test": 0.9953765462042202,
+  "pr_auc_average_precision_test": 0.9733754902388754,
+  "bootstrap_95ci": {
+    "method": "stratified (class-wise) bootstrap resampling, n=5000, seed=42",
+    "roc_auc": {
+      "mean": 0.9953948126364297,
+      "ci95": [
+        0.9899038170021829,
+        0.9995452340528741
+      ]
+    },
+    "pr_auc": {
+      "mean": 0.9735693958046461,
+      "ci95": [
+        0.9455229955097534,
+        0.9953894937094969
+      ]
+    }
+  }
+}

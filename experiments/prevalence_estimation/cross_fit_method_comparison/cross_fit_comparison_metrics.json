@@ -1,0 +1,248 @@
+{
+  "note": "Validation-only, group-aware stratified 2-fold cross-fit comparison of 4 prevalence-estimation methods, fixed in advance. Test set never loaded.",
+  "split": {
+    "half_a_n": 827,
+    "half_b_n": 825,
+    "seed": 42
+  },
+  "method3_independence_disclosure": "The 0.475 threshold was derived in scripts/experiment5_threshold_calibration.py using the FULL 1,652-image validation set (verified by reading that script before this analysis began). Its results here are NOT an independent evaluation and are reported for completeness only, never for method selection.",
+  "saerens_em_assumptions": "Saerens, Latinne & Decaestecker (2002) EM quantification adjustment.\n\nASSUMPTIONS (documented explicitly, per instruction):\n  - \"Prior probability shift\" / label shift: the class-conditional\n    feature distributions P(x|y) are assumed IDENTICAL between the\n    calibration half and the evaluation half; only the class PRIOR\n    P(y) is assumed to differ.\n  - `target_probs` (the classifier's raw P(y=1|x) on evaluation-half\n    samples) are treated as valid Bayes posteriors calibrated to the\n    reference prior `pi_train` -- here, the calibration half's own\n    EMPIRICAL class prevalence (not the original full training set's\n    prior, which this post-hoc analysis has no separate access to;\n    this is the standard practical substitution made when only a\n    labeled reference/calibration sample, not the original training\n    set, is available).\n  - Convergence is not guaranteed in general; this run enforces a\n    hard iteration cap and reports whether convergence (|delta|<tol)\n    was actually reached.\n",
+  "direction_A_calib_B_eval": {
+    "calib_n": 827,
+    "eval_n": 825,
+    "calib_true_prevalence": 0.07980652962515115,
+    "eval_true_prevalence": 0.08,
+    "method1_rg_0.5": {
+      "se": 0.9545454545454546,
+      "sp": 0.9894875164257556,
+      "J": 0.9440329709712101,
+      "apparent_prevalence": 0.08606060606060606,
+      "estimate": 0.08002699567647371,
+      "true_value": 0.08,
+      "signed_relative_error": 0.00033744595592140325,
+      "absolute_relative_error": 0.00033744595592140325,
+      "absolute_percentage_point_error": 2.699567647371226e-05,
+      "PEA_score": 0.9996625540440786
+    },
+    "method2_rg_youden_optimal": {
+      "threshold_found_on_calib": 0.70443666,
+      "se": 0.9545454545454546,
+      "sp": 0.9947437582128777,
+      "J": 0.9492892127583323,
+      "apparent_prevalence": 0.07878787878787878,
+      "estimate": 0.07745967826506431,
+      "true_value": 0.08,
+      "signed_relative_error": -0.03175402168669617,
+      "absolute_relative_error": 0.03175402168669617,
+      "absolute_percentage_point_error": 0.002540321734935694,
+      "PEA_score": 0.9682459783133038
+    },
+    "method3_rg_0.475_NOT_INDEPENDENT": {
+      "threshold": 0.4753139019012451,
+      "se": 0.9545454545454546,
+      "sp": 0.9894875164257556,
+      "J": 0.9440329709712101,
+      "apparent_prevalence": 0.08606060606060606,
+      "estimate": 0.08002699567647371,
+      "true_value": 0.08,
+      "signed_relative_error": 0.00033744595592140325,
+      "absolute_relative_error": 0.00033744595592140325,
+      "absolute_percentage_point_error": 2.699567647371226e-05,
+      "PEA_score": 0.9996625540440786,
+      "independence_warning": "This threshold was derived from the FULL validation set (including this eval half) in a prior task -- result is NOT independent, shown for completeness only."
+    },
+    "method4_saerens_em": {
+      "pi_train_calib_prevalence": 0.07980652962515115,
+      "converged": true,
+      "n_iterations": 7,
+      "estimate": 0.08632265349243763,
+      "true_value": 0.08,
+      "signed_relative_error": 0.07903316865547037,
+      "absolute_relative_error": 0.07903316865547037,
+      "absolute_percentage_point_error": 0.00632265349243763,
+      "PEA_score": 0.9209668313445296
+    }
+  },
+  "direction_B_calib_A_eval": {
+    "calib_n": 825,
+    "eval_n": 827,
+    "calib_true_prevalence": 0.08,
+    "eval_true_prevalence": 0.07980652962515115,
+    "method1_rg_0.5": {
+      "se": 0.9545454545454546,
+      "sp": 0.9894598155467721,
+      "J": 0.9440052700922266,
+      "apparent_prevalence": 0.08585247883917775,
+      "estimate": 0.07977952747932444,
+      "true_value": 0.07980652962515115,
+      "signed_relative_error": -0.00033834506967710874,
+      "absolute_relative_error": 0.00033834506967710874,
+      "absolute_percentage_point_error": 2.700214582671001e-05,
+      "PEA_score": 0.9996616549303229
+    },
+    "method2_rg_youden_optimal": {
+      "threshold_found_on_calib": 0.3140234,
+      "se": 0.9848484848484849,
+      "sp": 0.9868247694334651,
+      "J": 0.97167325428195,
+      "apparent_prevalence": 0.08706166868198308,
+      "estimate": 0.07604041563339015,
+      "true_value": 0.07980652962515115,
+      "signed_relative_error": -0.0471905495634296,
+      "absolute_relative_error": 0.0471905495634296,
+      "absolute_percentage_point_error": 0.003766113991761008,
+      "PEA_score": 0.9528094504365704
+    },
+    "method3_rg_0.475_NOT_INDEPENDENT": {
+      "threshold": 0.4753139019012451,
+      "se": 0.9545454545454546,
+      "sp": 0.9894598155467721,
+      "J": 0.9440052700922266,
+      "apparent_prevalence": 0.08585247883917775,
+      "estimate": 0.07977952747932444,
+      "true_value": 0.07980652962515115,
+      "signed_relative_error": -0.00033834506967710874,
+      "absolute_relative_error": 0.00033834506967710874,
+      "absolute_percentage_point_error": 2.700214582671001e-05,
+      "PEA_score": 0.9996616549303229,
+      "independence_warning": "This threshold was derived from the FULL validation set (including this eval half) in a prior task -- result is NOT independent, shown for completeness only."
+    },
+    "method4_saerens_em": {
+      "pi_train_calib_prevalence": 0.08,
+      "converged": true,
+      "n_iterations": 7,
+      "estimate": 0.08678505603331435,
+      "true_value": 0.07980652962515115,
+      "signed_relative_error": 0.08744305059925701,
+      "absolute_relative_error": 0.08744305059925701,
+      "absolute_percentage_point_error": 0.0069785264081631965,
+      "PEA_score": 0.912556949400743
+    }
+  },
+  "summary": {
+    "method1_rg_0.5": {
+      "direction_A_calib_B_eval": {
+        "se": 0.9545454545454546,
+        "sp": 0.9894875164257556,
+        "J": 0.9440329709712101,
+        "apparent_prevalence": 0.08606060606060606,
+        "estimate": 0.08002699567647371,
+        "true_value": 0.08,
+        "signed_relative_error": 0.00033744595592140325,
+        "absolute_relative_error": 0.00033744595592140325,
+        "absolute_percentage_point_error": 2.699567647371226e-05,
+        "PEA_score": 0.9996625540440786
+      },
+      "direction_B_calib_A_eval": {
+        "se": 0.9545454545454546,
+        "sp": 0.9894598155467721,
+        "J": 0.9440052700922266,
+        "apparent_prevalence": 0.08585247883917775,
+        "estimate": 0.07977952747932444,
+        "true_value": 0.07980652962515115,
+        "signed_relative_error": -0.00033834506967710874,
+        "absolute_relative_error": 0.00033834506967710874,
+        "absolute_percentage_point_error": 2.700214582671001e-05,
+        "PEA_score": 0.9996616549303229
+      },
+      "average_signed_relative_error_pct": -4.495568778527595e-05,
+      "average_absolute_relative_error_pct": 0.033789551279925605,
+      "average_absolute_percentage_point_error": 2.6998911150211136e-05,
+      "average_PEA": 0.9996621044872007
+    },
+    "method2_rg_youden_optimal": {
+      "direction_A_calib_B_eval": {
+        "threshold_found_on_calib": 0.70443666,
+        "se": 0.9545454545454546,
+        "sp": 0.9947437582128777,
+        "J": 0.9492892127583323,
+        "apparent_prevalence": 0.07878787878787878,
+        "estimate": 0.07745967826506431,
+        "true_value": 0.08,
+        "signed_relative_error": -0.03175402168669617,
+        "absolute_relative_error": 0.03175402168669617,
+        "absolute_percentage_point_error": 0.002540321734935694,
+        "PEA_score": 0.9682459783133038
+      },
+      "direction_B_calib_A_eval": {
+        "threshold_found_on_calib": 0.3140234,
+        "se": 0.9848484848484849,
+        "sp": 0.9868247694334651,
+        "J": 0.97167325428195,
+        "apparent_prevalence": 0.08706166868198308,
+        "estimate": 0.07604041563339015,
+        "true_value": 0.07980652962515115,
+        "signed_relative_error": -0.0471905495634296,
+        "absolute_relative_error": 0.0471905495634296,
+        "absolute_percentage_point_error": 0.003766113991761008,
+        "PEA_score": 0.9528094504365704
+      },
+      "average_signed_relative_error_pct": -3.9472285625062886,
+      "average_absolute_relative_error_pct": 3.9472285625062886,
+      "average_absolute_percentage_point_error": 0.003153217863348351,
+      "average_PEA": 0.9605277143749371
+    },
+    "method3_rg_0.475_NOT_INDEPENDENT": {
+      "direction_A_calib_B_eval": {
+        "threshold": 0.4753139019012451,
+        "se": 0.9545454545454546,
+        "sp": 0.9894875164257556,
+        "J": 0.9440329709712101,
+        "apparent_prevalence": 0.08606060606060606,
+        "estimate": 0.08002699567647371,
+        "true_value": 0.08,
+        "signed_relative_error": 0.00033744595592140325,
+        "absolute_relative_error": 0.00033744595592140325,
+        "absolute_percentage_point_error": 2.699567647371226e-05,
+        "PEA_score": 0.9996625540440786,
+        "independence_warning": "This threshold was derived from the FULL validation set (including this eval half) in a prior task -- result is NOT independent, shown for completeness only."
+      },
+      "direction_B_calib_A_eval": {
+        "threshold": 0.4753139019012451,
+        "se": 0.9545454545454546,
+        "sp": 0.9894598155467721,
+        "J": 0.9440052700922266,
+        "apparent_prevalence": 0.08585247883917775,
+        "estimate": 0.07977952747932444,
+        "true_value": 0.07980652962515115,
+        "signed_relative_error": -0.00033834506967710874,
+        "absolute_relative_error": 0.00033834506967710874,
+        "absolute_percentage_point_error": 2.700214582671001e-05,
+        "PEA_score": 0.9996616549303229,
+        "independence_warning": "This threshold was derived from the FULL validation set (including this eval half) in a prior task -- result is NOT independent, shown for completeness only."
+      },
+      "average_signed_relative_error_pct": -4.495568778527595e-05,
+      "average_absolute_relative_error_pct": 0.033789551279925605,
+      "average_absolute_percentage_point_error": 2.6998911150211136e-05,
+      "average_PEA": 0.9996621044872007
+    },
+    "method4_saerens_em": {
+      "direction_A_calib_B_eval": {
+        "pi_train_calib_prevalence": 0.07980652962515115,
+        "converged": true,
+        "n_iterations": 7,
+        "estimate": 0.08632265349243763,
+        "true_value": 0.08,
+        "signed_relative_error": 0.07903316865547037,
+        "absolute_relative_error": 0.07903316865547037,
+        "absolute_percentage_point_error": 0.00632265349243763,
+        "PEA_score": 0.9209668313445296
+      },
+      "direction_B_calib_A_eval": {
+        "pi_train_calib_prevalence": 0.08,
+        "converged": true,
+        "n_iterations": 7,
+        "estimate": 0.08678505603331435,
+        "true_value": 0.07980652962515115,
+        "signed_relative_error": 0.08744305059925701,
+        "absolute_relative_error": 0.08744305059925701,
+        "absolute_percentage_point_error": 0.0069785264081631965,
+        "PEA_score": 0.912556949400743
+      },
+      "average_signed_relative_error_pct": 8.323810962736369,
+      "average_absolute_relative_error_pct": 8.323810962736369,
+      "average_absolute_percentage_point_error": 0.006650589950300413,
+      "average_PEA": 0.9167618903726362
+    }
+  }
+}

@@ -1,0 +1,62 @@
+# ==============================================================================
+# Tubelens AI — Python dependencies
+#
+# PyTorch / Torchvision are intentionally NOT pinned here with an index-url
+# because the correct build depends on your hardware (CUDA GPU, Apple Silicon
+# MPS, or CPU-only). Install them FIRST using the command recommended for
+# your detected environment (see README.md -> "Installation"), THEN install
+# the rest of this file.
+#
+# Detected development environment (for reference, see README.md):
+#   - macOS (Apple Silicon, arm64) -> use the MPS-enabled PyPI wheels below.
+# ==============================================================================
+
+# --- Core deep learning stack ---
+torch>=2.5.0
+torchvision>=0.20.0
+
+# --- Numerical / data handling ---
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.13.0
+
+# --- Computer vision ---
+opencv-python-headless>=4.9.0
+albumentations>=1.4.0
+Pillow>=10.3.0
+scikit-image>=0.24.0        # SSIM for the GAN quality audit (pure algorithmic metric, not a pretrained model)
+
+# --- Classical ML / metrics ---
+scikit-learn>=1.5.0
+
+# --- Visualization ---
+matplotlib>=3.9.0
+seaborn>=0.13.0
+
+# --- Explainability ---
+grad-cam>=1.5.0
+
+# --- Vision-Language Model / NLP ---
+transformers>=4.44.0
+accelerate>=0.33.0
+sentencepiece>=0.2.0
+
+# --- Experiment configuration & reproducibility ---
+PyYAML>=6.0.1
+omegaconf>=2.3.0
+
+# --- Progress bars / utilities ---
+tqdm>=4.66.0
+
+# --- Notebooks ---
+jupyterlab>=4.2.0
+ipywidgets>=8.1.0
+
+# --- Testing ---
+pytest>=8.2.0
+
+# --- Logging ---
+rich>=13.7.0
+
+# --- Runtime monitoring (memory-safety halts during training) ---
+psutil>=5.9.0

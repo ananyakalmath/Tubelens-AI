@@ -1,0 +1,404 @@
+# ==============================================================================
+# Tubelens AI — Master Configuration
+#
+# This file centralizes every path, hyperparameter, and experiment setting
+# used across the pipeline. Nothing in src/ should hardcode a path or a
+# hyperparameter — everything must be read from here (or from an override
+# file passed on the command line).
+#
+# NOTE: No dataset, annotation file, or pretrained checkpoint referenced below
+# has been downloaded or verified yet. Paths are declared ahead of time so the
+# rest of the codebase has a single source of truth, but every path is
+# validated at runtime (see src/utils/config.py) before being used — the
+# pipeline must fail loudly, not silently assume a file exists.
+# ==============================================================================
+
+project:
+  name: "Tubelens-AI"
+  description: "Multimodal Tuberculosis Analysis System"
+  seed: 42
+  deterministic: true          # torch.use_deterministic_algorithms where possible
+
+# ------------------------------------------------------------------------------
+# Dataset paths and annotation structure (TBX11K)
+# ------------------------------------------------------------------------------
+dataset:
+  name: "TBX11K"
+  root_dir: "data/raw/TBX11K"              # expected location of the raw, unzipped dataset
+  images_dir: "data/raw/TBX11K/imgs"       # raw chest X-ray images
+  annotations_dir: "data/raw/TBX11K/annotations"  # bounding-box annotations (COCO-style JSON)
+  processed_dir: "data/processed"          # resized / normalized images produced by preprocessing
+  splits_dir: "data/splits"                # train/val/test split manifests (CSV or JSON)
+
+  # Class definitions as published with TBX11K. Verify against the actual
+  # annotation files before relying on these — do not assume this list is
+  # complete or correctly ordered until cross-checked with the dataset.
+  classes:
+    - "healthy"
+    - "sick_non_tb"
+    - "tb_active"
+    - "tb_latent"       # TBX11K also distinguishes active vs. latent/uncertain TB in a subset
+
+  binary_task:
+    positive_label: "active_tb"
+    negative_label: "non_tb"
+
+  image_size: [512, 512]
+  channels: 1                     # chest X-rays are grayscale; set to 3 if duplicating channels for CNN/ViT backbones
+
+  train_val_test_split: [0.7, 0.15, 0.15]
+  split_seed: 42
+
+# ------------------------------------------------------------------------------
+# Preprocessing
+# ------------------------------------------------------------------------------
+preprocessing:
+  # --- Prompt 5: image preprocessing pipeline (src/preprocessing/, scripts/preprocess_tbx11k.py) ---
+  split_manifest_dir: "data/splits/tbx11k_binary_v1"   # source: approved train.csv / val.csv
+  output_dir: "data/processed/tbx11k_binary_v1"        # processed PNGs + metadata CSVs (never overwrites raw data)
+
+  target_size: [224, 224]          # model input resolution for this pipeline stage (original images are 512x512)
+  interpolation: "INTER_AREA"      # OpenCV interpolation; INTER_AREA is the documented best practice for
+                                    # shrinking images (512->224) — it averages pixels into the destination
+                                    # cell, avoiding the moire/aliasing artifacts that INTER_LINEAR or
+                                    # INTER_NEAREST can introduce on fine radiographic detail when downsampling.
+  output_format: "PNG"             # lossless — processed images must not add their own compression artifacts
+  channel_format: "RGB"            # 3-channel, grayscale replicated into R=G=B for ImageNet-pretrained CNN/ViT backbones
+  pixel_range: "uint8_0_255"       # saved PNGs store standard 8-bit values; normalization is NEVER baked into the file
+  batch_size: 32                   # images per progress/logging checkpoint while iterating (images are still
+                                    # loaded and processed one at a time, never all held in memory at once)
+
+  normalization: &imagenet_normalization
+    # NOT applied to saved PNG files. This block only configures the separate,
+    # model-specific transform built by src/preprocessing/transforms.py and
+    # applied at training/inference data-loading time. Anchored (&imagenet_normalization)
+    # so every resolution variant below reuses the identical values via a YAML
+    # alias instead of a copy-pasted duplicate block.
+    method: "imagenet"             # options: "imagenet" (for ImageNet-pretrained CNN/ViT backbones), "simple", "none"
+    imagenet_mean: [0.485, 0.456, 0.406]
+    imagenet_std: [0.229, 0.224, 0.225]
+    simple_mean: [0.5, 0.5, 0.5]
+    simple_std: [0.5, 0.5, 0.5]
+
+  # --- Reserved for a LATER, separately-approved pipeline stage (not used by Prompt 5) ---
+  clahe:
+    enabled: true
+    clip_limit: 2.0
+    tile_grid_size: [8, 8]
+  lung_segmentation:
+    enabled: true
+    method: "unet"                 # lung-field extraction prior to CNN/ViT stages
+    checkpoint_path: "outputs/checkpoints/lung_segmentation/unet_lung_seg.pt"
+
+# ------------------------------------------------------------------------------
+# Prompt 6: a second, experimental preprocessing variant at 384x384 — for later
+# comparison against the 224x224 variant above. Uses the SAME approved
+# train/val manifests and the SAME methodology (grayscale->RGB handling,
+# interpolation, lossless PNG, no baked-in normalization); only target_size
+# and output_dir differ. scripts/preprocess_tbx11k.py accepts
+# --config-section to select between "preprocessing" (224) and
+# "preprocessing_384" (this block) without duplicating the script.
+# ------------------------------------------------------------------------------
+preprocessing_384:
+  split_manifest_dir: "data/splits/tbx11k_binary_v1"       # SAME approved manifests as the 224 variant — split assignment is never altered
+  output_dir: "data/processed/tbx11k_binary_384_v1"        # separate output tree; never touches tbx11k_binary_v1/
+
+  target_size: [384, 384]
+  interpolation: "INTER_AREA"      # same documented rationale as the 224 variant (see above)
+  output_format: "PNG"
+  channel_format: "RGB"
+  pixel_range: "uint8_0_255"
+  batch_size: 32
+
+  normalization: *imagenet_normalization   # identical config, reused via YAML alias — not duplicated
+
+# ------------------------------------------------------------------------------
+# Prompt 11: U-Net lung-segmentation training on classically-generated,
+# eligible ('ok'-tier) pseudo-labels only. Architecture and weights are
+# BOTH from scratch — no pretrained encoder, per the project's explicit
+# decision (Prompt 8) to avoid any external pretrained segmentation model.
+# ------------------------------------------------------------------------------
+unet_segmentation:
+  manifest_dir: "data/segmentation/lung_annotations_v1"   # unet_manifest_{train,val,test}.csv
+  checkpoint_dir: "outputs/checkpoints/unet_lung_segmentation"
+  log_dir: "experiments/unet_lung_segmentation"
+  experiment_name: "unet_v1_pseudo_labels"
+
+  input_size: [256, 256]           # (width, height) fed to the model; resized from the pilot's 512x512 originals
+  in_channels: 3                   # RGB (grayscale replicated), consistent with the rest of the project
+  out_channels: 3                  # 0=background, 1=left lung, 2=right lung
+  base_channels: 32
+  depth: 4                         # number of down/up-sampling stages (Ronneberger et al. default)
+
+  batch_size: 4                    # kept small deliberately given the eligible pool is only 56 train images
+  epochs: 100
+  early_stopping_patience: 15
+  optimizer: "adam"
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-5
+
+  loss:
+    dice_weight: 0.5
+    ce_weight: 0.5
+
+  augmentation:
+    enabled: true                  # TRAIN split only — see src/training/unet_dataset.py for the exact pipeline
+                                    # (rotation, elastic deformation, brightness/contrast, noise — deliberately
+                                    # NO horizontal flip, since that would swap anatomical left/right without
+                                    # also remapping the left=1/right=2 mask labels)
+
+  eligibility:
+    required_quality: "ok"         # 'uncertain' and 'likely_failed' masks are never used as training labels
+
+  seed: 42                         # reuses project.seed; recorded in every checkpoint for reproducibility
+
+# ------------------------------------------------------------------------------
+# Augmentation (Albumentations pipeline + targeted GAN augmentation)
+# ------------------------------------------------------------------------------
+augmentation:
+  standard:
+    horizontal_flip_prob: 0.0      # disabled by default: chest anatomy is not left/right symmetric for TB findings
+    rotation_limit_deg: 7
+    brightness_contrast_prob: 0.3
+    gaussian_noise_prob: 0.2
+  gan:
+    enabled: false                 # using GAN-generated images to augment classifier training is a LATER,
+                                    # separately-approved step — disabled until that step is explicitly approved
+    checkpoint_path: "outputs/checkpoints/gan/active_tb/unet_v1_pseudo_labels_final.pt"  # placeholder; updated once a real checkpoint exists
+    target_minority_classes: ["tb_active"]
+    synthetic_samples_per_class: 0
+
+# ------------------------------------------------------------------------------
+# Prompt 14: WGAN-GP training for the Active-TB-only GAN (image generation
+# research/experimentation only — see augmentation.gan above for the
+# separate, later, not-yet-approved step of actually using these synthetic
+# images to augment classifier training).
+# ------------------------------------------------------------------------------
+gan_training:
+  manifest_path: "data/splits/tbx11k_binary_v1/train.csv"   # TRAIN split only — never val/test
+  target_class: "positive"           # filters train.csv to the 528 Active TB training images only
+  checkpoint_dir: "outputs/checkpoints/gan/active_tb"
+  viz_dir: "outputs/visualizations/gan_training/active_tb"
+  log_dir: "experiments/gan_augmentation/active_tb"
+  experiment_name: "active_tb_wgan_gp_v1"
+
+  image_size: 128
+  latent_dim: 128
+  generator_base_channels: 512
+  critic_base_channels: 32
+
+  batch_size: 16                     # subject to MPS memory testing before committing to longer training
+  learning_rate: 1.0e-4
+  beta1: 0.0
+  beta2: 0.9
+  gradient_penalty_lambda: 10.0
+  n_critic: 5                        # critic updates per generator update
+
+  checkpoint_every_steps: 100
+  sample_every_steps: 50
+  nearest_neighbor_check_every_steps: 100
+
+  min_available_memory_mb: 500.0     # safety stop: halt training (save emergency checkpoint) if
+                                      # system-available RAM drops below this during a step — this
+                                      # machine measured ~1.9-2.2GB available even at idle (8GB total),
+                                      # so this threshold leaves real headroom before an OS-level OOM risk
+
+  seed: 42
+
+# ------------------------------------------------------------------------------
+# Model architecture
+# ------------------------------------------------------------------------------
+model:
+  cnn_backbone:
+    name: "resnet50"
+    pretrained: true
+    freeze_backbone: false
+    feature_dim: 2048
+
+  vit_backbone:
+    name: "vit_base_patch16_224"
+    pretrained: true
+    freeze_backbone: false
+    feature_dim: 768
+
+  fusion:
+    method: "concat"               # options: concat, cross_attention, gated
+    fused_dim: 512
+    dropout: 0.3
+
+  classifier_head:
+    num_classes: 2                 # active TB vs non-TB
+    hidden_dim: 256
+    dropout: 0.3
+
+  localization_head:
+    enabled: true
+    type: "faster_rcnn"            # bounding-box localization of TB abnormalities
+    num_classes: 2                 # background + TB-abnormality (extend as annotation categories are confirmed)
+    anchor_sizes: [32, 64, 128, 256, 512]
+
+  confidence_estimation:
+    method: "softmax_temperature"  # options: softmax_temperature, mc_dropout, deep_ensemble
+    temperature: 1.0
+    mc_dropout_passes: 20
+
+# ------------------------------------------------------------------------------
+# Explainability
+# ------------------------------------------------------------------------------
+explainability:
+  gradcam:
+    enabled: true
+    target_layer_cnn: "layer4"      # resnet50 last conv block
+    target_layer_vit: "blocks.11.norm1"
+  overlay_alpha: 0.4
+  save_visualizations: true
+  visualizations_dir: "outputs/visualizations"
+
+# ------------------------------------------------------------------------------
+# VLM-based structured report generation
+# ------------------------------------------------------------------------------
+reporting:
+  vlm:
+    provider: "huggingface"
+    model_name: ""                  # to be selected and verified before use — not assumed to exist yet
+    max_new_tokens: 512
+    temperature: 0.2
+  report_template: "configs/report_template.yaml"
+  reports_dir: "outputs/reports"
+
+# ------------------------------------------------------------------------------
+# Training parameters
+# ------------------------------------------------------------------------------
+training:
+  device: "auto"                   # auto | cpu | cuda | mps
+  epochs: 50
+  batch_size: 16
+  num_workers: 4
+  optimizer:
+    name: "adamw"
+    learning_rate: 1.0e-4
+    weight_decay: 1.0e-5
+  scheduler:
+    name: "cosine_annealing"
+    warmup_epochs: 3
+  loss:
+    classification: "cross_entropy"
+    localization: "smooth_l1"
+    class_weights: null             # compute from data if class imbalance is confirmed
+  early_stopping:
+    enabled: true
+    patience: 10
+    monitor: "val_auc"
+  mixed_precision: true
+  gradient_clip_norm: 1.0
+  checkpoint_dir: "outputs/checkpoints"
+  resume_from_checkpoint: null
+
+# ------------------------------------------------------------------------------
+# Evaluation
+# ------------------------------------------------------------------------------
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "auc", "sensitivity", "specificity"]
+  localization_metrics: ["iou", "map"]
+  results_dir: "outputs/metrics"
+  confusion_matrix: true
+
+# ------------------------------------------------------------------------------
+# Experiment tracking
+# ------------------------------------------------------------------------------
+experiment:
+  name: "baseline"
+  output_root: "experiments"
+  log_dir: "logs"
+  save_config_snapshot: true       # persist a copy of this resolved config with every run
+  logging_level: "INFO"
+
+# ------------------------------------------------------------------------------
+# Phase 5: Hybrid CNN-ViT classifier (Active TB vs Non-TB) and its CNN-only /
+# ViT-only baselines. NO pretrained weights anywhere (replaces the stale
+# `model:` block above, which assumed pretrained resnet50/vit_base_patch16_224
+# — that assumption was rejected during the Phase-5 architecture-design audit;
+# see experiments/hybrid_cnn_vit_design/architecture_design_report.md).
+# Added by scripts/train_classifier.py's orchestration; does not alter any
+# section above this one.
+# ------------------------------------------------------------------------------
+hybrid_cnn_vit_training:
+  split_dir: "data/splits/tbx11k_binary_v1_with_test"   # train.csv / test.csv here; val.csv unchanged from tbx11k_binary_v1
+  processed_dir: "data/processed/tbx11k_binary_v1"       # existing 224x224 whole-image PNGs; segmentation NOT used (Decision 2)
+  checkpoint_root: "outputs/checkpoints/classifier"
+  log_root: "experiments/hybrid_cnn_vit_training"
+
+  input_size: 224
+  normalize_mean: [0.5, 0.5, 0.5]    # "simple" scheme, not imagenet stats — no pretrained backbone to match
+  normalize_std: [0.5, 0.5, 0.5]
+
+  cnn_base_channels: 32
+  vit_embed_dim: 192
+  vit_depth: 6
+  vit_num_heads: 3
+  vit_mlp_ratio: 4.0
+  vit_attn_dropout: 0.1
+  vit_drop_path_rate: 0.1
+  head_hidden_dim: 128
+  head_dropout: 0.35
+
+  batch_size: 16                     # conservative starting point; matches the already memory-tested GAN precedent
+  learning_rate: 2.0e-4
+  cnn_weight_decay: 1.0e-4
+  vit_weight_decay: 5.0e-2
+  default_weight_decay: 1.0e-4
+  warmup_epochs: 3
+  full_training_epochs: 80
+  early_stopping_patience: 12
+  min_available_memory_mb: 500.0     # same safety threshold already proven for GAN training on this machine
+
+  seed: 42                            # project.seed convention
+  gan_augmentation_enabled: false     # explicit — no synthetic images in this training (separate future approval)
+  segmentation_enabled: false         # explicit — Decision 2, deferred to a later ablation
+
+# ------------------------------------------------------------------------------
+# Phase 5, Prompt 22: Hybrid CNN-ViT V2 — addresses the V1 diagnostic finding
+# that the ViT branch's representation collapses during joint training (see
+# experiments/hybrid_cnn_vit_v2_design/diagnostic_and_v2_proposal.md). Reuses
+# the SAME split manifests and processed images as V1 (hybrid_cnn_vit_training
+# above, untouched) for a fair comparison. V1's section above is NOT modified.
+# ------------------------------------------------------------------------------
+hybrid_cnn_vit_v2_training:
+  split_dir: "data/splits/tbx11k_binary_v1_with_test"   # SAME as V1 — identical train/val manifests
+  processed_dir: "data/processed/tbx11k_binary_v1"       # SAME as V1
+  checkpoint_root: "outputs/checkpoints/classifier_v2"   # SEPARATE from V1's outputs/checkpoints/classifier/
+  log_root: "experiments/hybrid_cnn_vit_v2_training"     # SEPARATE from V1's experiments/hybrid_cnn_vit_training/
+
+  input_size: 224
+  normalize_mean: [0.5, 0.5, 0.5]
+  normalize_std: [0.5, 0.5, 0.5]
+
+  cnn_base_channels: 32            # UNCHANGED from V1 — diagnostic found no issue with the CNN branch
+  vit_embed_dim: 192                # UNCHANGED ViT architecture — only its training dynamics change
+  vit_depth: 6
+  vit_num_heads: 3
+  vit_mlp_ratio: 4.0
+  vit_attn_dropout: 0.1
+  vit_drop_path_rate: 0.1
+  head_hidden_dim: 128
+  head_dropout: 0.35
+
+  initial_vit_gate: 0.12            # CNN-dominant gate init, per diagnostic recommendation
+
+  batch_size: 16                    # SAME as V1 — already memory-tested
+  cnn_lr: 2.0e-4                    # UNCHANGED from V1
+  cnn_weight_decay: 1.0e-4           # UNCHANGED from V1
+  vit_lr: 3.0e-4                    # HIGHER than V1's ViT-group LR (was 2e-4 effectively, now separated)
+  vit_weight_decay: 5.0e-3           # SHARPLY REDUCED from V1's 5e-2 (diagnostic: likely collapse contributor)
+  other_lr: 2.0e-4                   # fusion LayerNorms + gate + head + aux head
+  other_weight_decay: 1.0e-4
+  aux_loss_weight: 0.4               # auxiliary ViT-head loss weight added to main loss
+
+  warmup_epochs: 3
+  full_training_epochs: 80
+  early_stopping_patience: 12
+  min_available_memory_mb: 500.0
+
+  seed: 42
+  gan_augmentation_enabled: false
+  segmentation_enabled: false

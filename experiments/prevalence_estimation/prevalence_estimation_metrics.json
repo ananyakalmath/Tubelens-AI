@@ -1,0 +1,126 @@
+{
+  "method_note": "Pure post-hoc statistical analysis on already-saved prediction CSVs. No model loaded, no inference performed, no checkpoint/threshold/VLM/Grad-CAM modification.",
+  "checkpoint_reference_only": {
+    "path": "outputs/checkpoints/classifier_v2_experiments/swa/hybrid_v2_swa_2point_best_last.pt",
+    "md5": "66976cd63e4d2cd5894c693fff841e3b"
+  },
+  "pea_score_definition": "PEA (Prevalence Estimation Accuracy) := max(0, 1 - Absolute Relative Error). SELF-DEFINED for this experiment (no prior definition exists anywhere in this project); mathematically derived from the absolute relative error reported alongside it, presented as a bounded [0,1] accuracy-style readout, not an independent statistic.",
+  "frozen_threshold": 0.5,
+  "known_test_prevalence_used_only_for_final_evaluation": 0.08050847457627118,
+  "fixed_temperature_T_reused_not_refit": 1.3844384909132332,
+  "validation": {
+    "n": 1652,
+    "true_prevalence": 0.07990314769975787,
+    "apparent_prevalence_in_sample_context_only": 0.08595641646489104,
+    "sensitivity_Se": 0.9545454545454546,
+    "specificity_Sp": 0.9894736842105263
+  },
+  "rogan_gladen": {
+    "denominator_J_Se_plus_Sp_minus_1": 0.9440191387559809,
+    "instability_flag": "False",
+    "instability_threshold": 0.1,
+    "raw_unbounded_estimate": 0.08086498234642253,
+    "clipped_estimate_0_1": 0.08086498234642253
+  },
+  "point_estimates_test": {
+    "naive_classify_and_count_apparent_prevalence": 0.08686440677966102,
+    "rogan_gladen_raw": 0.08086498234642253,
+    "rogan_gladen_clipped": 0.08086498234642253,
+    "mean_calibrated_probability": 0.09124419960248335,
+    "mean_raw_probability": 0.08925416559993675
+  },
+  "bootstrap": {
+    "method": "Independent resampling of validation and test, at the duplicate-group level (groups never split across a resample), stratified by class within each split.",
+    "n_bootstrap": 5000,
+    "seed": 42,
+    "confidence_intervals_95pct": {
+      "se": [
+        0.9166666666666666,
+        0.9848484848484849
+      ],
+      "sp": [
+        0.9841059602649007,
+        0.9940945850006454
+      ],
+      "j": [
+        0.9041666666666668,
+        0.9756624341369338
+      ],
+      "ap_test": [
+        0.07928118393234672,
+        0.09468085106382979
+      ],
+      "rg_raw": [
+        0.07095177440627899,
+        0.0911295577211656
+      ],
+      "rg_clipped": [
+        0.07095177440627899,
+        0.0911295577211656
+      ],
+      "mean_calib_prob": [
+        0.08454873570566852,
+        0.09835783767740845
+      ],
+      "mean_raw_prob": [
+        0.08230577591239532,
+        0.09652545771713562
+      ],
+      "val_ap": [
+        0.08060606060606061,
+        0.09168323827482641
+      ]
+    },
+    "fraction_of_rg_raw_bootstrap_draws_outside_0_1": 0.0
+  },
+  "errors_vs_known_test_prevalence": {
+    "naive_classify_and_count": {
+      "estimate": 0.08686440677966102,
+      "signed_relative_error": 0.07894736842105277,
+      "absolute_relative_error": 0.07894736842105277,
+      "absolute_percentage_point_error": 0.006355932203389841,
+      "PEA_score": 0.9210526315789472
+    },
+    "rogan_gladen_clipped": {
+      "estimate": 0.08086498234642253,
+      "signed_relative_error": 0.004428201776616786,
+      "absolute_relative_error": 0.004428201776616786,
+      "absolute_percentage_point_error": 0.0003565077701513514,
+      "PEA_score": 0.9955717982233833
+    },
+    "rogan_gladen_raw_unbounded": {
+      "estimate": 0.08086498234642253,
+      "signed_relative_error": 0.004428201776616786,
+      "absolute_relative_error": 0.004428201776616786,
+      "absolute_percentage_point_error": 0.0003565077701513514,
+      "PEA_score": 0.9955717982233833
+    },
+    "mean_calibrated_probability": {
+      "estimate": 0.09124419960248335,
+      "signed_relative_error": 0.1333490055887407,
+      "absolute_relative_error": 0.1333490055887407,
+      "absolute_percentage_point_error": 0.010735725026212173,
+      "PEA_score": 0.8666509944112593
+    },
+    "mean_raw_probability": {
+      "estimate": 0.08925416559993675,
+      "signed_relative_error": 0.1086306885044776,
+      "absolute_relative_error": 0.1086306885044776,
+      "absolute_percentage_point_error": 0.00874569102366557,
+      "PEA_score": 0.8913693114955223
+    }
+  },
+  "calibration_transfer_check": {
+    "note": "Temperature scaling was fit on VALIDATION ONLY to minimize NLL (confidence calibration, measured via reliability/ECE/Brier on validation). This does NOT guarantee the same calibration quality holds on a different population (test) -- verified directly below rather than assumed.",
+    "val_ece_raw": 0.009878400359064659,
+    "val_ece_calibrated": 0.009138378331083235,
+    "test_ece_raw": 0.013171554878876834,
+    "test_ece_calibrated": 0.012218889083199484,
+    "val_brier_raw": 0.010086065514709685,
+    "val_brier_calibrated": 0.009884140257265885,
+    "test_brier_raw": 0.012604959612167512,
+    "test_brier_calibrated": 0.01211933944210071,
+    "calibration_transfer_degraded_flag": false,
+    "val_calib_column_sanity_check_max_diff": 3.067171786663714e-06
+  }
+}

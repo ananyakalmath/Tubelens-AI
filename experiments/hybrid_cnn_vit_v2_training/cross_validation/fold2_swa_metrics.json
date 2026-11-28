@@ -1,0 +1,30 @@
+{
+  "fold": 2,
+  "note": "Evaluated on THIS FOLD's own validation manifest only. NOT comparable to, and must not be merged with, the original held-out TEST set results (PR-AUC 0.9738 etc.) -- those remain a separate, completed, one-time evaluation.",
+  "frozen_threshold": 0.5,
+  "train_manifest": "data/splits/tbx11k_binary_v1_cv5/fold2_train.csv",
+  "val_manifest": "data/splits/tbx11k_binary_v1_cv5/fold2_val.csv",
+  "n_val": 1132,
+  "n_positive": 90,
+  "n_negative": 1042,
+  "pr_auc": 0.9372512724566486,
+  "roc_auc": 0.9914374066965238,
+  "accuracy": 0.9708480565371025,
+  "precision": 0.7522123893805309,
+  "recall": 0.9444444444444444,
+  "specificity": 0.9731285988483686,
+  "f1": 0.8374384236453202,
+  "confusion_matrix": {
+    "tp": 85,
+    "tn": 1014,
+    "fp": 28,
+    "fn": 5
+  },
+  "swa_checkpoint": "outputs/checkpoints/classifier_v2_cv/fold2/swa/hybrid_v2_fold2_swa_2point_best_last.pt",
+  "source_checkpoints": {
+    "best_epoch_human": 28,
+    "last_epoch_human": 40,
+    "best_md5": "d1a8482fc72a856f0608c50cca700158",
+    "last_md5": "23b00b21db880e1ab833536738efaf65"
+  }
+}
