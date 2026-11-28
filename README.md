@@ -211,3 +211,31 @@ Do not expect any script beyond
 listed above to produce real results — they do, and are exercised by
 `pytest tests/` (241 passing as of this phase) plus the experiment
 artifacts under `experiments/`.
+
+## Running the Live Demo
+
+Tubelens AI includes an interactive Streamlit application for demonstrating the trained Hybrid CNN-ViT V2 (SWA) classifier.
+
+### Launch locally
+
+Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+Launch the application:
+
+```bash
+streamlit run scripts/demo_app.py
+```
+
+Alternatively, use:
+
+```bash
+.venv/bin/streamlit run scripts/demo_app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+Ensure the trained model checkpoint and required configuration files are available. This launches the application locally; it is not publicly hosted.
