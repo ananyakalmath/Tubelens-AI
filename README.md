@@ -1,11 +1,7 @@
 # Tubelens AI — A Multimodal Tuberculosis Analysis System
 
 A research pipeline for analysing chest X-ray images from the **TBX11K**
-dataset. This is a backend-only, script/notebook-driven research project —
-there is no UI or web dashboard. (An earlier version of this README stated
-"no application server will ever be added"; as of this phase that has not
-been revisited one way or the other — it remains out of scope for now, not
-ruled out permanently.)
+dataset. This is a research pipeline with script/notebook-driven experimentation and an interactive Streamlit demo application for presenting the trained Hybrid CNN-ViT V2 (SWA) classifier.
 
 ## Objective
 
@@ -81,6 +77,7 @@ Tubelens-AI/
 │   ├── visualizations/             # Grad-CAM overlays, confusion matrices, plots
 │   └── reports/                    # Generated structured reports
 ├── scripts/
+│   ├── demo_app.py                # Interactive Streamlit classifier demo
 │   └── verify_environment.py      # Environment / hardware / config sanity check
 ├── tests/                         # Unit tests (pytest)
 ├── logs/                          # Run logs (not committed)
@@ -129,6 +126,36 @@ python -m pip install torch torchvision
 # 4. Install the remaining dependencies
 python -m pip install -r requirements.txt
 ```
+
+
+## Running the Live Demo
+
+Tubelens AI includes an interactive Streamlit application for demonstrating the trained Hybrid CNN-ViT V2 (SWA) classifier.
+
+### Launch locally
+
+Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+Launch the application:
+
+```bash
+streamlit run scripts/demo_app.py
+```
+
+Alternatively, use:
+
+```bash
+.venv/bin/streamlit run scripts/demo_app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+Ensure the trained model checkpoint and required configuration files are available. This launches the application locally; it is not publicly hosted.
+
 
 ### Verify the environment
 
@@ -200,8 +227,7 @@ pytest tests/
 
 **Not implemented:** bounding-box localization, severity scoring, a VLM-based
 free-text clinical narrative (the VLM's role is deliberately limited to
-describing Grad-CAM saliency location, never diagnosis), any UI or
-application server.
+describing Grad-CAM saliency location, never diagnosis).
 
 **Existing but not integrated into the classifier pipeline:** U-Net lung
 segmentation, WGAN-GP Active-TB synthesis (see Architecture above for why).
@@ -211,31 +237,3 @@ Do not expect any script beyond
 listed above to produce real results — they do, and are exercised by
 `pytest tests/` (241 passing as of this phase) plus the experiment
 artifacts under `experiments/`.
-
-## Running the Live Demo
-
-Tubelens AI includes an interactive Streamlit application for demonstrating the trained Hybrid CNN-ViT V2 (SWA) classifier.
-
-### Launch locally
-
-Activate the virtual environment:
-
-```bash
-source .venv/bin/activate
-```
-
-Launch the application:
-
-```bash
-streamlit run scripts/demo_app.py
-```
-
-Alternatively, use:
-
-```bash
-.venv/bin/streamlit run scripts/demo_app.py
-```
-
-Open http://localhost:8501 in your browser.
-
-Ensure the trained model checkpoint and required configuration files are available. This launches the application locally; it is not publicly hosted.
